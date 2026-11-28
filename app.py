@@ -86,11 +86,7 @@ with st.form("loan_form"):
             "Dependents", min_value=0, max_value=20, value=0
         )
 
-    with col2:
-        employment_status = st.selectbox(
-            "Employment Status",
-            ["Salaried", "Self-employed"]
-        )
+  
 
     with col3:
         employer_category = st.selectbox(
@@ -217,8 +213,6 @@ with st.form("loan_form"):
         use_container_width=True
     )
 
-st.write("Encoder type:", type(encode))
-st.write("Encoder:", encode)
 
 #  LOAD MODEL 
 # cache applay only on the fnx load ml model only once, avoids loading model again on every streamlit 
@@ -229,7 +223,7 @@ def load_model():
 
 @st.cache_resource
 def load_encode():
-    return joblib.load("encode.pkl")
+    return joblib.load("encoders.pkl")
 
 @st.cache_resource
 def load_scale():
@@ -243,8 +237,6 @@ except Exception as e:
     st.error(f"Unable to load model {e}")
     st.stop()
 
-st.write("Encoder type:", type(encode))
-st.write("Encoder:", encode)
 
 # PREDICTION
 
@@ -252,7 +244,7 @@ if submit:
     user_ip = pd.DataFrame([{
         "Applicant_Income":applicant_income,
         "Coapplicant_Income": coapplicant_income,
-        "Employement_status": employment_status,
+        # "Employement_status": employment_status,
         "Age": age,
         "Marital_Status": marital_status,
         "Dependents": dependents,
@@ -269,17 +261,19 @@ if submit:
         "Gender": gender,
         "Employer_Category": employer_category
     }])
-
+    st.write(user_ip)
     # encoding 
     try:
      
         categorical_data = user_ip.select_dtypes(include="str").columns
         numarical_data = user_ip.select_dtypes(include="number").columns
-        user_ip[categorical_data] = encode.transform(user_ip[categorical_data])
+        for col in categorical_data:
+            user_ip[col] = encode[col].transform(user_ip[col])
         
-        scaled_ip = scale.transform(user_ip[numarical_data])
-
-        prediction = model.predict(scaled_ip) 
+        # scaled_ip = scale.transform(user_ips)
+        
+        # prediction = model.predict(scaled_ip) 
+      
     except Exception as e: 
-        st.error(f"Error occured {e}")
+        st.error(f"Error occured: {e}")
         st.stop()
