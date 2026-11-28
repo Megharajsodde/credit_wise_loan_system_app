@@ -57,7 +57,7 @@ st.markdown("""
 st.write("")
 st.caption("Machine Learning Based Loan Risk Assessment System")
 
-# ---------------- INPUT FORM ----------------
+#  INPUT FORM 
 
 with st.form("loan_form"):
 
@@ -86,7 +86,12 @@ with st.form("loan_form"):
             "Dependents", min_value=0, max_value=20, value=0
         )
 
-  
+    with col2:
+        employment_status = st.selectbox(
+        "Employment Status",
+        ["Salaried", "Self-Employed", "Unemployed"]
+)
+    
 
     with col3:
         employer_category = st.selectbox(
@@ -223,7 +228,7 @@ def load_model():
 
 @st.cache_resource
 def load_encode():
-    return joblib.load("encoders.pkl")
+    return joblib.load("encode.pkl")
 
 @st.cache_resource
 def load_scale():
@@ -244,7 +249,7 @@ if submit:
     user_ip = pd.DataFrame([{
         "Applicant_Income":applicant_income,
         "Coapplicant_Income": coapplicant_income,
-        # "Employement_status": employment_status,
+        "Employement_Status": employment_status,
         "Age": age,
         "Marital_Status": marital_status,
         "Dependents": dependents,
@@ -266,13 +271,15 @@ if submit:
     try:
      
         categorical_data = user_ip.select_dtypes(include="str").columns
+        st.write(categorical_data)
         numarical_data = user_ip.select_dtypes(include="number").columns
+        
         for col in categorical_data:
-            user_ip[col] = encode[col].transform(user_ip[col])
+            user_ip[col] = encode.transform(user_ip[col])
         
-        # scaled_ip = scale.transform(user_ips)
+        scaled_ip = scale.transform(user_ip)
         
-        # prediction = model.predict(scaled_ip) 
+        prediction = model.predict(scaled_ip) 
       
     except Exception as e: 
         st.error(f"Error occured: {e}")
